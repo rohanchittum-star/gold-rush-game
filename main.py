@@ -6,7 +6,7 @@ pygame.init()
 Width = 1000
 Height = 600
 
-screen = pygame.display.set_mode(Width, Height)
+screen = pygame.display.set_mode((Width, Height))
 pygame.display.set_caption("Gold Rush Game")
 clock = pygame.time.Clock()
 #Colors and Fonts
@@ -21,7 +21,7 @@ title_font = pygame.font.Font(None, 140)
 button_font = pygame.font.Font(None, 40)
 character_font = pygame.font.Font(None, 35)
 
-#characters
+#characters(Class)
 
 class Character:
     def __init__(self, name, x, y):
@@ -38,4 +38,81 @@ class Character:
         name_rect = name_text.get_rect()
         name_rect.center = self.rect.center
         surface.blit(name_text, name_rect)
-        
+#Acutal Characters
+characters = [
+    Character("Miner", 150, 220),
+    Character("Prospector", 390, 220),
+    Character("Character 3", 680, 220)]
+selected_character = None
+
+#Button
+start_button = pygame.Rect(0,0,300,100)
+start_button.center = (Width//2, Height//2)
+continue_button = pygame.Rect(0,0,300,100)
+continue_button.center = (Width//2, 620)
+
+#States
+game_state = "title"
+running = True
+
+
+#Current Game Loop
+while running:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type ==pygame.MOUSEBUTTONDOWN:
+            if game_state == "title":
+                if start_button.collidepoint(event.pos):
+                    game_state = "character_select"
+            elif game_state == "character_select":
+                for character in characters:
+                    if character.rect.collidepoint(event.pos):
+                        selected_character = character
+                        for c in characters:
+                            c.selected = False
+                        character.selected = True
+                if continue_button.collidepoint(event.pos):
+                    if selected_character is not None:
+                        game_state = "game"
+    #Title Screen
+    if game_state == "title":
+        screen.fill(BACKGROUND)
+        title = title_font.render("Gold Rush Game", True, GOLD)
+        title_rect = title.get_rect()
+        title_rect.center = (Width//2, Height//3)
+        screen.blit(title, title_rect)
+        pygame.draw.rect(screen, BROWN, start_button)
+        button_text = button_font.render("Start Game", True, WHITE)
+        button_text_rect = button_text.get_rect()
+        button_text_rect.center = start_button.center
+        screen.blit(button_text, button_text_rect)
+    elif game_state == "character_select":
+        screen.fill(BACKGROUND)
+        heading = title_font.render("Select Your Character", True, GOLD)
+        heading_rect = heading.get_rect()
+        heading_rect.center = (Width//2, 100)
+        screen.blit(heading, heading_rect)
+        for character in characters:
+            character.draw(screen)
+        pygame.draw.rect(screen, BROWN, continue_button)
+        continue_text = button_font.render("Continue", True, WHITE)
+        continue_rect = continue_text.get_rect()
+        continue_rect.center = continue_button.center
+        screen.blit(continue_text, continue_rect)
+    elif game_state == "game":
+        screen.fill(BACKGROUND)
+        heading = title_font.render("Your Journey Begins!", True, GOLD)
+        heading_rect = heading.get_rect()
+        heading_rect.center = (Width//2,150)
+        screen.blit(heading, heading_rect)
+        if selected_character is not None:
+            character_text = button_font.render(f"Playing as: {selected_character.name}", True, WHITE)
+            character_rect = character_text.get_rect()
+            character_rect.center = (Width //2, 300)
+            screen.blit(character_text, character_rect)
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
