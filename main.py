@@ -24,8 +24,11 @@ character_font = pygame.font.Font(None, 35)
 #characters(Class)
 
 class Character:
-    def __init__(self, name, x, y):
+    def __init__(self, name, x, y, mining, trading, stamina):
         self.name = name
+        self.mining = mining
+        self.trading = trading
+        self.stamina = stamina
         self.rect = pygame.Rect(x, y, 220,250)
         self.selected = False
     def draw(self, surface):
@@ -38,11 +41,17 @@ class Character:
         name_rect = name_text.get_rect()
         name_rect.center = self.rect.center
         surface.blit(name_text, name_rect)
+        mining_text = character_font.render(f"Mining: {self.mining}", True, WHITE)
+        trading_text = character_font.render(f"Trading: {self.trading}", True, WHITE)   
+        stamina_text = character_font.render(f"Stamina: {self.stamina}", True, WHITE)
+        surface.blit(mining_text, (self.rect.x + 15, self.rect.y +80))
+        surface.blit(trading_text, (self.rect.x + 15, self.rect.y +120))
+        surface.blit(stamina_text, (self.rect.x + 15, self.rect.y +160))
 #Acutal Characters
 characters = [
-    Character("Miner", 150, 220),
-    Character("Prospector", 390, 220),
-    Character("Character 3", 680, 220)]
+    Character("Character 1", 150, 220, 8,4,6),
+    Character("Character 2", 390, 220, 5, 9, 7),
+    Character("Character 3", 680, 220,6,5,9)]
 selected_character = None
 
 #Button
